@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>직무전환 요청서 · 좋은사람들</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0F172A;--sub:#475569;--muted:#94A3B8;--bg:#F1F5F9;--card:#FFF;--line:#E2E8F0;--indigo:#4F46E5;--indigo-d:#4338CA;--red:#EF4444;--green:#10B981}
+html,body{background:var(--bg)}
+body{font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif;color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;padding:0 0 60px}
+.bar{background:linear-gradient(135deg,#312E81,#4F46E5 60%,#6366F1 140%);color:#fff;padding:26px 20px}
+.bar .w{max-width:680px;margin:0 auto}
+.bar h1{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.bar p{font-size:13px;color:#C7D2FE;margin-top:6px}
+.wrap{max-width:680px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.sec-t{font-size:13px;font-weight:800;color:var(--indigo);margin:2px 0 14px;padding-bottom:8px;border-bottom:2px solid #EEF0FF;display:flex;align-items:center;gap:7px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.f{margin-bottom:14px}
+.f.full{grid-column:1/-1}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:5px}
+label .req{color:var(--red);margin-left:2px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit;color:var(--ink);background:#fff;transition:border .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+textarea{resize:vertical;min-height:88px;line-height:1.6}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.radios{display:flex;gap:8px;flex-wrap:wrap}
+.radios label{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--ink);font-size:13.5px;border:1px solid var(--line);border-radius:9px;padding:9px 14px;cursor:pointer;margin:0;flex:1;min-width:120px;justify-content:center}
+.radios input{width:auto}
+.radios label:has(input:checked){border-color:var(--indigo);background:#EEF0FF;color:var(--indigo-d);font-weight:700}
+.note{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:12px;color:var(--sub);line-height:1.7}
+.privacy{display:flex;gap:9px;align-items:flex-start;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:12px 14px;font-size:12px;color:#92400E;line-height:1.6;margin-bottom:16px}
+.submit{width:100%;padding:15px;border:none;border-radius:12px;background:var(--indigo);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:background .15s}
+.submit:hover{background:var(--indigo-d)}
+.submit:disabled{background:#A5B4FC;cursor:not-allowed}
+.err{color:var(--red);font-size:13px;font-weight:600;margin-top:12px;text-align:center;min-height:18px}
+.done{text-align:center;padding:20px 10px}
+.done .ic{font-size:54px}
+.done h2{font-size:20px;font-weight:800;margin:10px 0 6px}
+.done .num{display:inline-block;background:#EEF0FF;color:var(--indigo-d);font-weight:800;font-size:13px;padding:6px 14px;border-radius:8px;margin:8px 0;letter-spacing:.04em}
+.done .sm{font-size:13px;color:var(--sub);line-height:1.8;margin-top:6px}
+.done .tbl{text-align:left;max-width:420px;margin:18px auto 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.done .tbl div{display:flex;border-bottom:1px solid var(--line)}
+.done .tbl div:last-child{border-bottom:none}
+.done .tbl span{padding:9px 12px}
+.done .tbl .k{width:96px;background:#F8FAFC;color:#64748B;font-weight:700;flex-shrink:0}
+.again{display:inline-block;margin-top:20px;color:var(--indigo);font-size:13px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:9px 18px}
+.foot{text-align:center;font-size:11px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="bar"><div class="w"><h1>🔄 직무전환 요청서</h1><p>주식회사 좋은사람들 · 사내 직무전환 신청 (본부·팀 이동)</p></div></div>
+
+<div class="wrap">
+<div id="formZone">
+  <div class="privacy">🔒 <div>본 신청서에는 <b>성명·사번 등 개인정보</b>가 포함됩니다. 제출된 내용은 <b>인사팀 관리자만</b> 조회하며, 직무전환 검토 목적으로만 사용됩니다.</div></div>
+
+  <form id="jtForm" onsubmit="return false">
+    <div class="card">
+      <div class="sec-t">👤 신청자 정보</div>
+      <div class="row">
+        <div class="f"><label>성명<span class="req">*</span></label><input id="name" maxlength="20" placeholder="홍길동" autocomplete="name"></div>
+        <div class="f"><label>사번<span class="req">*</span></label><input id="empNo" maxlength="20" placeholder="예: 24001" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label>현 본부<span class="req">*</span></label><select id="curDiv" onchange="onDiv('curDiv','curTeamList')"><option value="">선택</option></select></div>
+        <div class="f"><label>현 팀</label><input id="curTeam" list="curTeamList" placeholder="팀 선택 또는 입력"><datalist id="curTeamList"></datalist></div>
+      </div>
+      <div class="row">
+        <div class="f"><label>현 직무<span class="req">*</span></label><input id="curRole" maxlength="40" placeholder="예: 온라인 마케팅"></div>
+        <div class="f"><label>직급</label><input id="grade" maxlength="20" placeholder="예: 선임 / 책임 / 대리"></div>
+      </div>
+      <div class="f"><label>입사일</label><input id="joinDate" type="date"></div>
+      <div class="hint" id="orgNote">조직도 본부·팀을 불러오는 중…</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-t">🎯 희망 전환 내용</div>
+      <div class="row">
+        <div class="f"><label>희망 본부<span class="req">*</span></label><select id="wishDiv" onchange="onDiv('wishDiv','wishTeamList')"><option value="">선택</option></select></div>
+        <div class="f"><label>희망 팀</label><input id="wishTeam" list="wishTeamList" placeholder="팀 선택 또는 입력"><datalist id="wishTeamList"></datalist></div>
+      </div>
+      <div class="f full"><label>희망 직무</label><input id="wishRole" maxlength="40" placeholder="예: 데이터 분석 / 상품기획"><div class="hint">희망 팀 또는 희망 직무 중 하나는 입력해 주세요.</div></div>
+      <div class="f full"><label>희망 전환시기</label>
+        <select id="wishTiming"><option value="">선택</option><option>즉시</option><option>3개월 이내</option><option>6개월 이내</option><option>1년 이내</option><option>시기 협의</option></select></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-t">📝 상세 내용</div>
+      <div class="f full"><label>직무전환 희망 사유<span class="req">*</span></label><textarea id="reason" maxlength="2000" placeholder="전환을 희망하는 이유, 본인의 강점과 연결되는 부분 등을 자유롭게 작성해 주세요."></textarea></div>
+      <div class="f full"><label>보유 자격증·경력·스킬</label><textarea id="skills" maxlength="2000" placeholder="희망 직무와 관련된 자격증, 프로젝트 경력, 보유 역량을 작성해 주세요."></textarea></div>
+      <div class="f full"><label>현 상사 사전협의 여부<span class="req">*</span></label>
+        <div class="radios">
+          <label><input type="radio" name="consent" value="yes"> 협의 완료</label>
+          <label><input type="radio" name="consent" value="partial"> 일부 협의</label>
+          <label><input type="radio" name="consent" value="no"> 미협의</label>
+        </div>
+        <div class="hint">사전협의 여부는 검토 시 참고자료로만 활용되며, 미협의도 신청 가능합니다.</div>
+      </div>
+    </div>
+
+    <button type="button" id="submitBtn" class="submit" onclick="submitForm()">신청서 제출하기</button>
+    <div class="err" id="errMsg"></div>
+  </form>
+  <div class="foot">제출 시 접수 상태로 등록되며, 검토 결과는 인사팀을 통해 안내됩니다.</div>
+</div>
+
+<div id="doneZone" style="display:none"></div>
+</div>
+
+<script>
+/* 직무전환 전용 HR 프로젝트 (교육 ai-edu-seco 와 분리) — 아래 FBC 6개 값을 채우세요 */
+const FBC={apiKey:"AIzaSyDOQDsAQCAaZK4lTd4PWrENNKfXfEYEiFQ",authDomain:"incruter-f1bc7.firebaseapp.com",projectId:"incruter-f1bc7",storageBucket:"incruter-f1bc7.firebasestorage.app",messagingSenderId:"442215581306",appId:"1:442215581306:web:4042ab0c1dc99ed83a5dc3"};
+if(!firebase.apps.length)firebase.initializeApp(FBC);
+const db=firebase.firestore();
+const esc=s=>(s==null?'':String(s)).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let DIV2TEAMS={};
+
+async function loadOrg(){
+ const note=document.getElementById('orgNote');
+ try{
+  const r=await fetch('org_부서구조.json',{cache:'no-store'});
+  if(!r.ok) throw new Error(String(r.status));
+  const ORG=await r.json();
+  (ORG||[]).forEach(b=>{ if(b&&b.name) DIV2TEAMS[b.name]=(b.teams||[]).map(t=>t.team).filter(Boolean); });
+  const opts='<option value="">선택</option>'+Object.keys(DIV2TEAMS).map(n=>`<option>${esc(n)}</option>`).join('');
+  document.getElementById('curDiv').innerHTML=opts;
+  document.getElementById('wishDiv').innerHTML=opts;
+  note.textContent='조직도 기준 본부·팀 ('+Object.keys(DIV2TEAMS).length+'개 본부) · 팀은 직접 입력도 가능';
+ }catch(e){
+  // 폴백: 본부를 자유입력으로 전환 (하드코딩 목록 없이)
+  ['curDiv','wishDiv'].forEach(id=>{ const s=document.getElementById(id); const inp=document.createElement('input'); inp.id=id; inp.maxLength=30; inp.placeholder='본부 입력'; s.parentNode.replaceChild(inp,s); });
+  note.textContent='조직도 자동 로딩 실패 — 본부·팀을 직접 입력해 주세요.';
+ }
+}
+function onDiv(divId,listId){
+ const div=(document.getElementById(divId).value)||'', dl=document.getElementById(listId); if(!dl)return;
+ const teams=DIV2TEAMS[div]||[];
+ dl.innerHTML=teams.map(t=>`<option value="${esc(t)}">`).join('');
+}
+function showErr(m){ const e=document.getElementById('errMsg'); if(e)e.textContent=m||''; if(m)window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); }
+
+async function submitForm(){
+ const v=id=>{const el=document.getElementById(id);return el?(el.value||'').trim():'';};
+ const data={
+  name:v('name'), empNo:v('empNo'),
+  currentDivision:v('curDiv'), currentTeam:v('curTeam'), currentRole:v('curRole'),
+  grade:v('grade'), joinDate:v('joinDate'),
+  wishDivision:v('wishDiv'), wishTeam:v('wishTeam'), wishRole:v('wishRole'),
+  wishTiming:v('wishTiming'), reason:v('reason'), skills:v('skills'),
+  managerConsent:((document.querySelector('input[name=consent]:checked')||{}).value)||''
+ };
+ const req=[['name','성명'],['empNo','사번'],['currentDivision','현 본부'],['currentRole','현 직무'],['wishDivision','희망 본부'],['reason','직무전환 희망 사유']];
+ for(const it of req){ if(!data[it[0]]){ showErr(it[1]+'을(를) 입력해 주세요.'); return; } }
+ if(!data.wishRole && !data.wishTeam){ showErr('희망 팀 또는 희망 직무 중 하나는 입력해 주세요.'); return; }
+ if(!data.managerConsent){ showErr('현 상사 사전협의 여부를 선택해 주세요.'); return; }
+ const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='제출 중…'; showErr('');
+ try{
+  await firebase.auth().signInAnonymously();
+  data.status='접수';
+  data.source='self_form';
+  data.submittedAt=firebase.firestore.FieldValue.serverTimestamp();
+  const ref=await db.collection('job_transfer_requests').add(data);
+  showDone(ref.id, data);
+ }catch(e){
+  showErr('제출 실패: '+((e&&e.message)||e)+' · 잠시 후 다시 시도해 주세요.');
+  btn.disabled=false; btn.textContent='신청서 제출하기';
+ }
+}
+function showDone(id, d){
+ document.getElementById('formZone').style.display='none';
+ const tline=(k,val)=>val?`<div><span class="k">${k}</span><span>${esc(val)}</span></div>`:'';
+ const z=document.getElementById('doneZone');
+ z.style.display='block';
+ z.innerHTML=`<div class="card done">
+   <div class="ic">✅</div>
+   <h2>제출이 완료되었습니다</h2>
+   <div class="num">접수번호 ${esc(id.slice(0,8).toUpperCase())}</div>
+   <div class="sm">직무전환 요청이 <b>접수</b>되었습니다.<br>인사팀 검토 후 결과를 안내드립니다.</div>
+   <div class="tbl">
+     ${tline('성명', d.name)}
+     ${tline('사번', d.empNo)}
+     ${tline('현 소속', (d.currentDivision||'')+(d.currentTeam?' / '+d.currentTeam:''))}
+     ${tline('희망 소속', (d.wishDivision||'')+(d.wishTeam?' / '+d.wishTeam:''))}
+     ${tline('희망 직무', d.wishRole)}
+     ${tline('희망 시기', d.wishTiming)}
+   </div>
+   <a class="again" href="javascript:location.reload()">새 신청서 작성</a>
+ </div>
+ <div class="foot">이 화면을 캡처해 두시면 접수번호를 보관할 수 있습니다.</div>`;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+loadOrg();
+</script>
+</body>
+</html>
